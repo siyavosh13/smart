@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --page-max: 1200px;
+}
+
+.container-page {
+  max-width: var(--page-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1rem;
+}

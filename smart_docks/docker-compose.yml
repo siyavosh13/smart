@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  # -------------------- Backend (FastAPI) --------------------
+  app:
+    build: ./app
+    container_name: anishodatavision-app
+    ports:
+      - "8000:8000"
+    # متغیرهایت را داخل .env نگه دار (OPENAI_API_KEY و ...):
+    env_file:
+      - .env
+    # اگر healthcheck اضافه نکرده‌ای، همین depends_on ساده کفایت می‌کند
+    depends_on:
+      - vector-db
+    restart: unless-stopped
+
+  # -------------------- Vector DB (Qdrant) --------------------
+  vector-db:
+    image: qdrant/qdrant:latest
+    container_name: anishodatavision-vector
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  # -------------------- UI (Anisho) --------------------
+  # داشبورد اختصاصی‌ت که روی مرورگر بالا می‌آد
+  ui:
+    # اگر پوشه ui/ طبق چیزی که ساختیم داری، از build استفاده کن:
+    build:
+      context: ./ui
+      args:
+        # آدرس API داخل شبکه داکر (اسم سرویس backend = app)
+        VITE_API_BASE: "http://app:8000"
+    # اگر قبلاً ایمیج را جدا ساختی، می‌توانی به‌جایش فقط image بگذاری:
+    # image: anisho-ui:0.1
+    container_name: anishodatavision-ui
+    ports:
+      - "3000:80" # مرورگر: http://localhost:3000
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
